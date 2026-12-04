@@ -4,6 +4,9 @@ import { Link, Navigate } from "react-router-dom";
 import { updateDisplayName } from "../services/authService";
 import "./ProfilePage.css";
 
+// Maximum number of characters allowed in a user's display name.
+const MAX_DISPLAY_NAME_LENGTH = 50;
+
 function formatDate(dateString) {
     if (!dateString) {
         return "Not available";
@@ -28,22 +31,38 @@ function ProfilePage() {
 
     async function handleSave(event) {
         event.preventDefault();
+
+        // Remove unnecessary spaces before validating and saving.
         const trimmedName = draftName.trim();
 
+        // Prevent users from saving an empty or whitespace-only name.
         if (!trimmedName) {
             setError("Display name cannot be empty.");
             return;
         }
 
+        // SCRUM-114: Reject display names exceeding the allowed length.
+        if (trimmedName.length > MAX_DISPLAY_NAME_LENGTH) {
+            setError("Display name must be 50 characters or fewer.");
+            return;
+        }
+
+        // Clear previous errors and disable editing while saving.
         setError("");
         setIsSaving(true);
+
         try {
+            // Update the display name through Firebase Authentication.
             await updateDisplayName(trimmedName);
+
+            // Update the displayed name and close the edit form.
             setSavedDisplayName(trimmedName);
             setIsEditing(false);
         } catch {
+            // Inform the user if Firebase fails to save the update.
             setError("Unable to update display name. Please try again.");
         } finally {
+            // Re-enable editing after the save attempt finishes.
             setIsSaving(false);
         }
     }
