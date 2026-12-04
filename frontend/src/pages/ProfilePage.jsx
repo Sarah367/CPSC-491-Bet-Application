@@ -27,6 +27,9 @@ function ProfilePage() {
     const [isSaving, setIsSaving] = useState(false);
     const [error, setError] = useState("");
 
+    // SCRUM-114: Track confirmation messages after successful profile updates.
+    const [success, setSuccess] = useState("");
+
     const displayName = savedDisplayName ?? currentUser?.displayName ?? "";
 
     async function handleSave(event) {
@@ -47,6 +50,17 @@ function ProfilePage() {
             return;
         }
 
+        // SCRUM-114: Skip saving when the display name has not changed.
+        if (trimmedName === displayName) {
+            setError("");
+            setSuccess("");
+            setIsEditing(false);
+            return;
+        }
+        
+        // Clear previous feedback before attempting to save.
+        setSuccess("");
+
         // Clear previous errors and disable editing while saving.
         setError("");
         setIsSaving(true);
@@ -58,6 +72,9 @@ function ProfilePage() {
             // Update the displayed name and close the edit form.
             setSavedDisplayName(trimmedName);
             setIsEditing(false);
+
+            // SCRUM-114: Confirm that Firebase saved the display name.
+            setSuccess("Display name updated successfully.");
         } catch {
             // Inform the user if Firebase fails to save the update.
             setError("Unable to update display name. Please try again.");
@@ -69,7 +86,11 @@ function ProfilePage() {
 
     function handleCancel() {
         setDraftName(displayName);
+
+        // Clear feedback when cancelling an edit.
         setError("");
+        setSuccess("");
+
         setIsEditing(false);
     }
 
@@ -99,6 +120,7 @@ function ProfilePage() {
                                         onClick={() => {
                                             setDraftName(displayName);
                                             setError("");
+                                            setSuccess("");
                                             setIsEditing(true);
                                         }}
                                     >
@@ -134,7 +156,8 @@ function ProfilePage() {
                         )}
 
                         {error && <p role="alert" className="alert-banner profile-alert">{error}</p>}
-
+                        {/* SCRUM-114: Display confirmation after a successful save. */}
+                        {success && <p role="status" className="profile-success">{success}</p>}
                         <div className="profile-row">
                             <dt>Email</dt>
                             <dd>{currentUser.email ?? "Not available"}</dd>
