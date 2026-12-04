@@ -1,8 +1,11 @@
-import {useState} from "react";
-import {useAuth} from "../context/useAuth";
-import {Link, Navigate} from "react-router-dom";
-import {updateDisplayName} from "../services/authService";
+import { useState } from "react";
+import { useAuth } from "../context/useAuth";
+import { Link, Navigate } from "react-router-dom";
+import { updateDisplayName } from "../services/authService";
 import "./ProfilePage.css";
+
+// Maximum number of characters allowed in a user's display name.
+const MAX_DISPLAY_NAME_LENGTH = 50;
 
 function formatDate(dateString) {
     if (!dateString) {
@@ -17,40 +20,77 @@ function formatDate(dateString) {
 }
 
 function ProfilePage() {
-    const {currentUser, loading, isAuthenticated, emailVerified} = useAuth();
+    const { currentUser, loading, isAuthenticated, emailVerified } = useAuth();
     const [savedDisplayName, setSavedDisplayName] = useState(null);
     const [draftName, setDraftName] = useState("");
     const [isEditing, setIsEditing] = useState(false);
     const [isSaving, setIsSaving] = useState(false);
     const [error, setError] = useState("");
 
+    // SCRUM-114: Track confirmation messages after successful profile updates.
+    const [success, setSuccess] = useState("");
+
     const displayName = savedDisplayName ?? currentUser?.displayName ?? "";
 
     async function handleSave(event) {
         event.preventDefault();
+
+        // Remove unnecessary spaces before validating and saving.
         const trimmedName = draftName.trim();
 
+        // Prevent users from saving an empty or whitespace-only name.
         if (!trimmedName) {
             setError("Display name cannot be empty.");
             return;
         }
 
+        // SCRUM-114: Reject display names exceeding the allowed length.
+        if (trimmedName.length > MAX_DISPLAY_NAME_LENGTH) {
+            setError("Display name must be 50 characters or fewer.");
+            return;
+        }
+
+        // SCRUM-114: Skip saving when the display name has not changed.
+        if (trimmedName === displayName) {
+            setError("");
+            setSuccess("");
+            setIsEditing(false);
+            return;
+        }
+        
+        // Clear previous feedback before attempting to save.
+        setSuccess("");
+
+        // Clear previous errors and disable editing while saving.
         setError("");
         setIsSaving(true);
+
         try {
+            // Update the display name through Firebase Authentication.
             await updateDisplayName(trimmedName);
+
+            // Update the displayed name and close the edit form.
             setSavedDisplayName(trimmedName);
             setIsEditing(false);
+
+            // SCRUM-114: Confirm that Firebase saved the display name.
+            setSuccess("Display name updated successfully.");
         } catch {
+            // Inform the user if Firebase fails to save the update.
             setError("Unable to update display name. Please try again.");
         } finally {
+            // Re-enable editing after the save attempt finishes.
             setIsSaving(false);
         }
     }
 
     function handleCancel() {
         setDraftName(displayName);
+
+        // Clear feedback when cancelling an edit.
         setError("");
+        setSuccess("");
+
         setIsEditing(false);
     }
 
@@ -59,7 +99,7 @@ function ProfilePage() {
     }
 
     if (!isAuthenticated) {
-        return <Navigate to="/login" replace/>;
+        return <Navigate to="/login" replace />;
     }
 
     return (
@@ -80,6 +120,7 @@ function ProfilePage() {
                                         onClick={() => {
                                             setDraftName(displayName);
                                             setError("");
+                                            setSuccess("");
                                             setIsEditing(true);
                                         }}
                                     >
@@ -115,7 +156,8 @@ function ProfilePage() {
                         )}
 
                         {error && <p role="alert" className="alert-banner profile-alert">{error}</p>}
-
+                        {/* SCRUM-114: Display confirmation after a successful save. */}
+                        {success && <p role="status" className="profile-success">{success}</p>}
                         <div className="profile-row">
                             <dt>Email</dt>
                             <dd>{currentUser.email ?? "Not available"}</dd>
