@@ -1,7 +1,7 @@
-import {useState} from "react";
-import {useAuth} from "../context/useAuth";
-import {Link, Navigate} from "react-router-dom";
-import {updateDisplayName} from "../services/authService";
+import { useState } from "react";
+import { useAuth } from "../context/useAuth";
+import { Link, Navigate } from "react-router-dom";
+import { updateDisplayName } from "../services/authService";
 import "./ProfilePage.css";
 
 function formatDate(dateString) {
@@ -17,7 +17,7 @@ function formatDate(dateString) {
 }
 
 function ProfilePage() {
-    const {currentUser, loading, isAuthenticated, emailVerified} = useAuth();
+    const { currentUser, loading, isAuthenticated, emailVerified } = useAuth();
     const [savedDisplayName, setSavedDisplayName] = useState(null);
     const [draftName, setDraftName] = useState("");
     const [isEditing, setIsEditing] = useState(false);
@@ -59,7 +59,7 @@ function ProfilePage() {
     }
 
     if (!isAuthenticated) {
-        return <Navigate to="/login" replace/>;
+        return <Navigate to="/login" replace />;
     }
 
     return (
