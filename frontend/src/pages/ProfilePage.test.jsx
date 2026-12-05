@@ -1,9 +1,9 @@
-import {vi, describe, it, beforeEach, expect} from "vitest";
-import {render, screen} from "@testing-library/react";
+import { vi, describe, it, beforeEach, expect } from "vitest";
+import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import {MemoryRouter,  Routes, Route} from "react-router-dom";
-import {useAuth} from "../context/useAuth";
-import {updateDisplayName} from "../services/authService";
+import { MemoryRouter, Routes, Route } from "react-router-dom";
+import { useAuth } from "../context/useAuth";
+import { updateDisplayName } from "../services/authService";
 import ProfilePage from "../pages/ProfilePage";
 
 vi.mock("../context/useAuth", () => ({
@@ -17,7 +17,7 @@ vi.mock("../services/authService", () => ({
 function renderProfilePage() {
     return render(
         <MemoryRouter>
-            <ProfilePage/>
+            <ProfilePage />
         </MemoryRouter>
     );
 }
@@ -46,10 +46,10 @@ describe("ProfilePage", () => {
             isAuthenticated: false,
             emailVerified: null,
         });
-        const {rerender} = renderProfilePage();
+        const { rerender } = renderProfilePage();
 
         useAuth.mockReturnValue({
-            currentUser: {displayName: "Loaded User", metadata: {}},
+            currentUser: { displayName: "Loaded User", metadata: {} },
             loading: false,
             isAuthenticated: true,
             emailVerified: false,
@@ -101,7 +101,7 @@ describe("ProfilePage", () => {
 
         expect(screen.getByText(/test@example.com/)).toBeInTheDocument();
         expect(screen.getByText("Yes")).toBeInTheDocument();
-        expect(screen.queryByRole("link", {name: "Verify Email"})).not.toBeInTheDocument();
+        expect(screen.queryByRole("link", { name: "Verify Email" })).not.toBeInTheDocument();
     });
 
     it("shows 'No' for an unverified email", () => {
@@ -117,7 +117,7 @@ describe("ProfilePage", () => {
         });
         renderProfilePage();
         expect(screen.getByText("No")).toBeInTheDocument();
-        expect(screen.getByRole("link", {name: "Verify Email"})).toHaveAttribute("href", "/verify-email");
+        expect(screen.getByRole("link", { name: "Verify Email" })).toHaveAttribute("href", "/verify-email");
     });
 
     it("falls back to 'Not set' and 'Not available' when optional fields are missing", () => {
@@ -140,7 +140,7 @@ describe("ProfilePage", () => {
     it("lets the user edit and save their display name", async () => {
         const user = userEvent.setup();
         useAuth.mockReturnValue({
-            currentUser: {displayName: "Test User", metadata: {}},
+            currentUser: { displayName: "Test User", metadata: {} },
             loading: false,
             isAuthenticated: true,
             emailVerified: false,
@@ -148,10 +148,10 @@ describe("ProfilePage", () => {
         updateDisplayName.mockResolvedValue();
 
         renderProfilePage();
-        await user.click(screen.getByRole("button", {name: "Edit"}));
+        await user.click(screen.getByRole("button", { name: "Edit" }));
         await user.clear(screen.getByLabelText("Display name"));
         await user.type(screen.getByLabelText("Display name"), "New Name");
-        await user.click(screen.getByRole("button", {name: "Save"}));
+        await user.click(screen.getByRole("button", { name: "Save" }));
 
         expect(updateDisplayName).toHaveBeenCalledWith("New Name");
         expect(await screen.findByText("New Name")).toBeInTheDocument();
@@ -160,17 +160,17 @@ describe("ProfilePage", () => {
     it("does not save a blank display name", async () => {
         const user = userEvent.setup();
         useAuth.mockReturnValue({
-            currentUser: {displayName: "Test User", metadata: {}},
+            currentUser: { displayName: "Test User", metadata: {} },
             loading: false,
             isAuthenticated: true,
             emailVerified: false,
         });
 
         renderProfilePage();
-        await user.click(screen.getByRole("button", {name: "Edit"}));
+        await user.click(screen.getByRole("button", { name: "Edit" }));
         await user.clear(screen.getByLabelText("Display name"));
         await user.type(screen.getByLabelText("Display name"), "   ");
-        await user.click(screen.getByRole("button", {name: "Save"}));
+        await user.click(screen.getByRole("button", { name: "Save" }));
 
         expect(screen.getByRole("alert")).toHaveTextContent("Display name cannot be empty.");
         expect(updateDisplayName).not.toHaveBeenCalled();
@@ -179,7 +179,7 @@ describe("ProfilePage", () => {
     it("shows an error when saving the display name fails", async () => {
         const user = userEvent.setup();
         useAuth.mockReturnValue({
-            currentUser: {displayName: "Test User", metadata: {}},
+            currentUser: { displayName: "Test User", metadata: {} },
             loading: false,
             isAuthenticated: true,
             emailVerified: false,
@@ -187,14 +187,90 @@ describe("ProfilePage", () => {
         updateDisplayName.mockRejectedValue(new Error("Firebase unavailable"));
 
         renderProfilePage();
-        await user.click(screen.getByRole("button", {name: "Edit"}));
+        await user.click(screen.getByRole("button", { name: "Edit" }));
         await user.clear(screen.getByLabelText("Display name"));
         await user.type(screen.getByLabelText("Display name"), "New Name");
-        await user.click(screen.getByRole("button", {name: "Save"}));
+        await user.click(screen.getByRole("button", { name: "Save" }));
 
         expect(await screen.findByRole("alert")).toHaveTextContent(
             "Unable to update display name. Please try again."
         );
         expect(screen.getByText("Test User")).toBeInTheDocument();
     });
+
+    // SCRUM-114: Verify that names exceeding 50 characters are rejected.
+    it("rejects display names longer than 50 characters", async () => {
+        const user = userEvent.setup();
+
+        useAuth.mockReturnValue({
+            currentUser: { displayName: "Test User", metadata: {} },
+            loading: false,
+            isAuthenticated: true,
+            emailVerified: true,
+        });
+
+        renderProfilePage();
+
+        await user.click(screen.getByRole("button", { name: "Edit" }));
+        await user.clear(screen.getByLabelText("Display name"));
+        await user.type(screen.getByLabelText("Display name"), "A".repeat(51));
+        await user.click(screen.getByRole("button", { name: "Save" }));
+
+        expect(screen.getByRole("alert")).toHaveTextContent(
+            "Display name must be 50 characters or fewer."
+        );
+        expect(updateDisplayName).not.toHaveBeenCalled();
+    });
+
+    // SCRUM-114: Verify that successful updates display confirmation.
+    it("shows a success message after updating the display name", async () => {
+        const user = userEvent.setup();
+
+        useAuth.mockReturnValue({
+            currentUser: { displayName: "Test User", metadata: {} },
+            loading: false,
+            isAuthenticated: true,
+            emailVerified: true,
+        });
+
+        updateDisplayName.mockResolvedValue();
+
+        renderProfilePage();
+
+        await user.click(screen.getByRole("button", { name: "Edit" }));
+        await user.clear(screen.getByLabelText("Display name"));
+        await user.type(screen.getByLabelText("Display name"), "Tristan Demo");
+        await user.click(screen.getByRole("button", { name: "Save" }));
+
+        expect(updateDisplayName).toHaveBeenCalledWith("Tristan Demo");
+        expect(await screen.findByRole("status")).toHaveTextContent(
+            "Display name updated successfully."
+        );
+
+        // Starting another edit clears the old success message.
+        await user.click(screen.getByRole("button", { name: "Edit" }));
+        expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    });
+
+    // SCRUM-114: Avoid unnecessary Firebase updates for unchanged names.
+    it("does not save when the display name is unchanged", async () => {
+        const user = userEvent.setup();
+
+        useAuth.mockReturnValue({
+            currentUser: { displayName: "Test User", metadata: {} },
+            loading: false,
+            isAuthenticated: true,
+            emailVerified: true,
+        });
+
+        renderProfilePage();
+
+        await user.click(screen.getByRole("button", { name: "Edit" }));
+        await user.click(screen.getByRole("button", { name: "Save" }));
+
+        expect(updateDisplayName).not.toHaveBeenCalled();
+        expect(screen.queryByRole("status")).not.toBeInTheDocument();
+        expect(screen.queryByLabelText("Display name")).not.toBeInTheDocument();
+    });
+
 });
