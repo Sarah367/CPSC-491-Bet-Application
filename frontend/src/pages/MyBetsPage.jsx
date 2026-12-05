@@ -1,7 +1,9 @@
-import {useEffect, useState} from "react";
-import {useAuth} from "../context/useAuth";
-import {Navigate, Link} from "react-router-dom";
-import {apiGet} from "../services/apiClient";
+import { useEffect, useState } from "react";
+import { useAuth } from "../context/useAuth";
+import { Navigate, Link } from "react-router-dom";
+import { apiGet } from "../services/apiClient";
+import "./ProfilePage.css";
+import "./MyBetsPage.css";
 
 function formatDeadline(dateString) {
     if (!dateString) {
@@ -40,7 +42,7 @@ function formatStake(bet) {
 }
 
 function MyBetsPage() {
-    const {loading, isAuthenticated} = useAuth();
+    const { loading, isAuthenticated } = useAuth();
     const [bets, setBets] = useState([]);
     const [fetching, setFetching] = useState(true);
     const [error, setError] = useState("");
@@ -84,7 +86,7 @@ function MyBetsPage() {
     }
 
     if (!isAuthenticated) {
-        return <Navigate to="/login" replace/>;
+        return <Navigate to="/login" replace />;
     }
 
     let content;
@@ -96,7 +98,7 @@ function MyBetsPage() {
         content = <p>You haven't created any bets yet.</p>;
     } else {
         content = (
-            <ul>
+            <ul className="my-bets-list">
                 {bets.map((bet) => (
                     <li key={bet.id}>
                         <h2><Link to={`/bets/${bet.id}`}>{bet.title}</Link></h2>
@@ -114,7 +116,11 @@ function MyBetsPage() {
         <div>
             <h1>My Bets</h1>
             {content}
-            <p><Link to="/home">Back to Home</Link></p>
+            <p>
+                <Link to="/home" className="profile-button profile-button-secondary">
+                    Back to Home
+                </Link>
+            </p>
         </div>
     );
 }
