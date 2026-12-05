@@ -112,7 +112,7 @@ describe("BetsListPage", () => {
     });
 
     it("shows only the loading message while bets are loading", async () => {
-        fetchPublicBets.mockReturnValue(new Promise(() => {}));
+        fetchPublicBets.mockReturnValue(new Promise(() => { }));
 
         renderPage();
 
@@ -161,7 +161,11 @@ describe("BetsListPage: bet links and auth", () => {
         renderPage();
 
         await screen.findByRole("link", { name: "Third bet" });
-        expect(screen.getAllByRole("link").map((link) => link.textContent)).toEqual([
+        expect(
+            screen.getAllByRole("row")
+                .slice(1) // Skip the table header.
+                .map((row) => row.querySelector("a")?.textContent)
+        ).toEqual([
             "Third bet",
             "First bet",
             "Second bet",
@@ -218,4 +222,13 @@ describe("BetsListPage: bet links and auth", () => {
 
         expect(fetchPublicBets).not.toHaveBeenCalled();
     });
+    
+    it("provides a Back to Home link", () => {
+        renderPage();
+
+        expect(
+            screen.getByRole("link", { name: "Back to Home" })
+        ).toHaveAttribute("href", "/home");
+    });
+
 });

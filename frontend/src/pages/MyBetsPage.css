@@ -1,0 +1,13 @@
+/* Improve spacing and readability of My Bets details. */
+.my-bets-list li {
+    margin-bottom: 24px;
+}
+
+.my-bets-list h2 {
+    margin-bottom: 12px;
+}
+
+.my-bets-list p {
+    margin: 8px 0;
+    line-height: 1.5;
+}

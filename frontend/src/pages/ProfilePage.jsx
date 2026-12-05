@@ -57,7 +57,7 @@ function ProfilePage() {
             setIsEditing(false);
             return;
         }
-        
+
         // Clear previous feedback before attempting to save.
         setSuccess("");
 
@@ -183,6 +183,11 @@ function ProfilePage() {
                         </div>
                     </dl>
                 </section>
+
+                {/* Back to Home navigation */}
+                <Link to="/home" className="profile-button profile-button-secondary">
+                    Back to Home
+                </Link>
             </main>
         </div>
     );
