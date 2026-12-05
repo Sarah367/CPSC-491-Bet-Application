@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { Navigate, Link } from "react-router-dom";
 import { useAuth } from "../context/useAuth";
 import { fetchPublicBets } from "../services/betService";
+import "./ProfilePage.css";
+import "./BetsListPage.css";
 
 function formatDeadline(deadline) {
     const date = new Date(deadline);
@@ -61,8 +63,15 @@ function BetsListPage() {
             <h1>Public Bets</h1>
 
             {/* Back to Home navigation */}
-            <Link to="/home">Back to Home</Link>
-            
+            <div className="public-bets-navigation">
+                <Link
+                    to="/home"
+                    className="profile-button profile-button-secondary"
+                >
+                    Back to Home
+                </Link>
+            </div>
+
             {/* Only one state shows at a time (SCRUM-85): loading, then an error, an empty message,
                 or the list. Before, a failed request showed both the error and "No public bets yet." */}
             {loading ? (
@@ -72,7 +81,7 @@ function BetsListPage() {
             ) : bets.length === 0 ? (
                 <p>No public bets yet.</p>
             ) : (
-                <table>
+                <table className="public-bets-table">
                     <thead>
                         <tr>
                             <th>Title</th>

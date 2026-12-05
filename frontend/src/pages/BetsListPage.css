@@ -1,0 +1,16 @@
+/* Space the navigation button below the heading. */
+.public-bets-navigation {
+    margin: 16px 0 24px;
+}
+
+/* Give the Public Bets table more breathing room. */
+.public-bets-table {
+    border-spacing: 12px 8px;
+}
+
+/* Improve readability of table contents. */
+.public-bets-table th,
+.public-bets-table td {
+    padding: 4px 8px;
+    text-align: left;
+}
