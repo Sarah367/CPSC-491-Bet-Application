@@ -59,6 +59,10 @@ function BetsListPage() {
     return (
         <div>
             <h1>Public Bets</h1>
+
+            {/* Back to Home navigation */}
+            <Link to="/home">Back to Home</Link>
+            
             {/* Only one state shows at a time (SCRUM-85): loading, then an error, an empty message,
                 or the list. Before, a failed request showed both the error and "No public bets yet." */}
             {loading ? (
